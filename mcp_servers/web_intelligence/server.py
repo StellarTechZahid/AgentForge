@@ -52,7 +52,13 @@ def _web_search(query: str, max_results: int = 5) -> list[dict[str, str]]:
 
 @mcp.tool()
 def web_search(query: str, max_results: int = 5) -> list[dict[str, str]]:
-    """Search the public web for a topic and return result titles, URLs and snippets."""
+    """Search the public web. Canonical tool name: web_intelligence__web_search."""
+    return _web_search(query, max_results)
+
+
+@mcp.tool()
+def search(query: str, max_results: int = 5) -> list[dict[str, str]]:
+    """Alias for web_search. Use this for general web searches. Qualified tool name: web_intelligence__search."""
     return _web_search(query, max_results)
 
 
