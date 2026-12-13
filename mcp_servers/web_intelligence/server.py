@@ -107,6 +107,33 @@ def scrape_url(url: str, max_chars: int = 12000) -> dict[str, str]:
 
 
 @mcp.tool()
+def find_in_page(url: str, pattern: str, max_matches: int = 5) -> dict:
+    """Find occurrences of a word or phrase on a public webpage. Qualified tool name: web_intelligence__find_in_page."""
+    if not pattern or not pattern.strip():
+        raise ValueError("pattern must not be empty")
+    page = scrape_url(url, max_chars=20000)
+    content = page["content"]
+    matches = []
+    for match in re.finditer(re.escape(pattern.strip()), content, flags=re.IGNORECASE):
+        start = max(0, match.start() - 180)
+        end = min(len(content), match.end() + 220)
+        matches.append({
+            "match": content[match.start():match.end()],
+            "context": content[start:end],
+        })
+        if len(matches) >= max(1, min(int(max_matches), 10)):
+            break
+    return {
+        "url": page["url"],
+        "title": page["title"],
+        "pattern": pattern,
+        "count_returned": len(matches),
+        "matches": matches,
+        "found": bool(matches),
+    }
+
+
+@mcp.tool()
 def research_sources(topic: str, max_results: int = 5) -> dict:
     """Find public web sources for a research topic; returns source metadata for follow-up scraping."""
     return {"topic": topic, "results": _web_search(topic, max_results)}
